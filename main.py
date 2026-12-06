@@ -35,6 +35,19 @@ def main() -> int:
         f.write(LINE + "\n")
     os.chmod(out_path, 0o644)
 
+    # Post-write verification: re-read the file and confirm the exact
+    # bytes on disk match the expected line plus trailing newline, so a
+    # truncated or corrupted write is caught instead of silently passing.
+    with open(out_path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != LINE + "\n":
+        print(
+            f"error: post-write verification failed for {out_path}: "
+            f"expected {LINE!r} plus newline, got {written!r}",
+            file=sys.stderr,
+        )
+        return 1
+
     print(f"Wrote {len(LINE)}-char one-liner to {out_path}")
     return 0
 
